@@ -16,8 +16,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/" className="hover:underline">
               Library
             </Link>
-            <Link href="/scan" className="hover:underline">
-              Scan
+            <Link href="/add" className="hover:underline">
+              Add books
             </Link>
           </div>
         </nav>

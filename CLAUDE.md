@@ -17,6 +17,7 @@ Prototype web app: upload a photo of a bookshelf → a vision LLM extracts the b
 ## Conventions
 - Call Gemini only on the server (Route Handlers / Server Actions). Never expose the API key to the client.
 - Validate LLM output with a Zod schema before writing to the DB.
+- Book validation (`bookInput`) and duplicate matching (`bookKey`, `saveNewBooks`) live in `src/lib/books.ts`; every way of adding books goes through `saveNewBooks`.
 - DB access goes through `src/lib/db.ts` (server-only). Pages that read the DB do it in an async component that calls `await connection()`, wrapped in `<Suspense>`. Server Actions call `refresh()` after mutating.
 - Schema change: edit `prisma/schema.prisma`, then `npm run db:migrate -- --name <change>` (then `npx prisma generate`; Prisma 7 doesn't auto-generate).
 - Check before committing: `npm test && npm run build && npm run lint`.

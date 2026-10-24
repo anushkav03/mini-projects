@@ -42,6 +42,11 @@ export function AddBookForm() {
           {state.error}
         </p>
       )}
+      {state.added && (
+        <p role="status" className="text-sm text-emerald-700 sm:basis-full dark:text-emerald-400">
+          ✓ Added “{state.added}” to your library.
+        </p>
+      )}
     </form>
   );
 }

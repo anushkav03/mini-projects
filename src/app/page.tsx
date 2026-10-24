@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { db } from "@/lib/db";
-import { AddBookForm } from "./add-book-form";
+import Link from "next/link";
+import { SavedBanner } from "./saved-banner";
 
 async function BookList() {
   // Books change on every add, so read them per request, never at prerender time.
@@ -9,7 +10,15 @@ async function BookList() {
   const books = await db.book.findMany({ orderBy: { createdAt: "desc" } });
 
   if (books.length === 0) {
-    return <p className="text-sm text-zinc-500">No books yet. Add one above.</p>;
+    return (
+      <p className="text-sm text-zinc-500">
+        No books yet.{" "}
+        <Link href="/add" className="underline">
+          Add some
+        </Link>
+        .
+      </p>
+    );
   }
 
   return (
@@ -29,14 +38,25 @@ async function BookList() {
   );
 }
 
-export default function Home() {
+/** Shows the post-scan summary when arriving from /add with ?saved=N&skipped=M. */
+async function SavedNotice({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
+  const { saved, skipped } = await searchParams;
+  const count = (v: unknown) => (typeof v === "string" && /^\d+$/.test(v) ? Number(v) : null);
+  const savedCount = count(saved);
+  if (savedCount === null) return null;
+  return <SavedBanner saved={savedCount} skipped={count(skipped) ?? 0} />;
+}
+
+export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-10">
+      <Suspense fallback={null}>
+        <SavedNotice searchParams={searchParams} />
+      </Suspense>
       <header>
         <h1 className="text-2xl font-semibold">Bookshelf Bot</h1>
         <p className="text-sm text-zinc-500">Your library</p>
       </header>
-      <AddBookForm />
       <section className="flex flex-col gap-2">
         <Suspense fallback={<p className="text-sm text-zinc-500">Loading books…</p>}>
           <BookList />

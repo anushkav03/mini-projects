@@ -10,8 +10,8 @@
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
-    "scan": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --conditions=react-server --import tsx scripts/scan-photo.mts",
-    "test": "node --import tsx --test 'src/**/*.test.mts'"
+    "scan": "node --env-file-if-exists=.env --conditions=react-server --import tsx scripts/scan-photo.mts",
+    "test": "node --conditions=react-server --import tsx --test 'src/**/*.test.mts'"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",

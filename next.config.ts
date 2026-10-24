@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {
-    // Room for one full-size shelf photo (14 MB + form overhead); keep in sync with src/app/scan/limits.ts.
+    // Room for one full-size shelf photo (14 MB + form overhead); keep in sync with src/app/add/limits.ts.
     serverActions: { bodySizeLimit: "15mb" },
   },
   turbopack: {

@@ -1,9 +1,9 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useState } from "react";
-import type { ExtractedBook } from "@/lib/extraction";
 import { scanShelf, type ScanState } from "./actions";
 import { ACCEPTED_TYPES, photoError } from "./limits";
+import { ReviewTable } from "./review-table";
 
 const initialState: ScanState = { status: "idle" };
 
@@ -67,40 +67,8 @@ export function ScanForm() {
         </p>
       )}
 
-      {!pending && state.status === "done" && <Results books={state.books} seconds={state.seconds} />}
+      {/* Unmounted while scanning, so each result starts with fresh rows. */}
+      {!pending && state.status === "done" && <ReviewTable books={state.books} seconds={state.seconds} />}
     </div>
-  );
-}
-
-function Results({ books, seconds }: { books: ExtractedBook[]; seconds: number }) {
-  if (books.length === 0) {
-    return <p className="text-sm text-zinc-500">No books found. Try a closer, well-lit shot of the spines.</p>;
-  }
-  return (
-    <section className="flex flex-col gap-2">
-      <p className="text-sm text-zinc-500">
-        Found {books.length} {books.length === 1 ? "book" : "books"} in {seconds}s. Not saved yet.
-      </p>
-      <table className="w-full text-left text-sm">
-        <thead className="text-zinc-500">
-          <tr className="border-b border-zinc-200 dark:border-zinc-800">
-            <th className="py-2 font-medium">Title</th>
-            <th className="py-2 font-medium">Author</th>
-            <th className="py-2 text-right font-medium">Confidence</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-          {books.map((b) => (
-            <tr key={`${b.title}|${b.author}`}>
-              <td className="py-2 pr-3 font-medium">{b.title}</td>
-              <td className="py-2 pr-3">{b.author ?? <span className="text-zinc-400">Unknown</span>}</td>
-              <td className={`py-2 text-right tabular-nums ${b.confidence < 0.6 ? "text-amber-600" : ""}`}>
-                {Math.round(b.confidence * 100)}%
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
   );
 }
