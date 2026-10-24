@@ -13,7 +13,7 @@ const bookInput = z.object({
     .transform((s) => s || null),
 });
 
-export type AddBookState = { error?: string; ok?: boolean };
+export type AddBookState = { error?: string };
 
 export async function addBook(
   _prev: AddBookState,
@@ -29,5 +29,5 @@ export async function addBook(
 
   await db.book.create({ data: parsed.data });
   refresh();
-  return { ok: true };
+  return {};
 }

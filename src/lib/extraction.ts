@@ -29,34 +29,34 @@ export const extractionJsonSchema = {
   required: ["books"],
 } as const;
 
-const clean = (s: string) => s.replace(/\s+/g, " ").trim();
-
-const rawBook = z.object({
-  title: z.string().transform(clean),
-  author: z
+// Collapse whitespace, cap length; empty becomes null.
+const text = (max: number) =>
+  z
     .string()
     .nullish()
-    .transform((s) => (s ? clean(s) : "")),
-  confidence: z.coerce.number().catch(0),
+    .transform((s) => (s ?? "").replace(/\s+/g, " ").trim().slice(0, max) || null);
+
+const book = z.object({
+  title: text(300),
+  author: text(200),
+  // Bad values become 0; otherwise clamp to 0–1, two decimals.
+  confidence: z.coerce
+    .number()
+    .catch(0)
+    .transform((n) => Math.round(Math.min(1, Math.max(0, n)) * 100) / 100),
 });
 
 export type ExtractedBook = { title: string; author: string | null; confidence: number };
 
 /** Validates and normalizes Gemini's JSON. Throws on anything structurally wrong. */
 export function parseExtraction(json: unknown): ExtractedBook[] {
-  const { books } = z.object({ books: z.array(rawBook) }).parse(json);
+  const { books } = z.object({ books: z.array(book) }).parse(json);
+  // Drop untitled entries and repeats (models occasionally list a spine twice).
   const seen = new Set<string>();
-  const out: ExtractedBook[] = [];
-  for (const b of books) {
-    const title = b.title.slice(0, 300);
-    if (!title) continue;
-    const author = b.author.slice(0, 200) || null;
-    // Models occasionally list the same spine twice.
-    const key = `${title.toLowerCase()}|${(author ?? "").toLowerCase()}`;
-    if (seen.has(key)) continue;
+  return books.filter((b): b is ExtractedBook => {
+    const key = `${b.title}|${b.author}`.toLowerCase();
+    if (!b.title || seen.has(key)) return false;
     seen.add(key);
-    const confidence = Number.isFinite(b.confidence) ? Math.min(1, Math.max(0, b.confidence)) : 0;
-    out.push({ title, author, confidence: Math.round(confidence * 100) / 100 });
-  }
-  return out;
+    return true;
+  });
 }

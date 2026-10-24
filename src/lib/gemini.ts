@@ -1,5 +1,5 @@
 import "server-only";
-import { ApiError, FinishReason, GoogleGenAI } from "@google/genai";
+import { ApiError, GoogleGenAI } from "@google/genai";
 import { extractionJsonSchema, parseExtraction, type ExtractedBook } from "./extraction";
 
 // Flash-Lite: read 19/19 test spines correctly in ~2s. The full Flash models were
@@ -67,30 +67,22 @@ export async function extractBooks(image: Uint8Array, mimeType: string): Promise
       response = await request();
     }
   } catch (err) {
-    console.error("Gemini request failed:", err);
-    if (err instanceof ApiError) {
-      if (err.status === 429) throw new ExtractionError("Gemini is rate-limiting us. Try again in a moment.");
-      if (err.status === 400) throw new ExtractionError("Gemini couldn't process this image.");
-      if (err.status === 401 || err.status === 403) throw new ExtractionError("Gemini rejected the API key.");
-      if (err.status === 404) {
-        console.error(`Model "${model}" is unavailable; set GEMINI_MODEL to a current model.`);
-        throw new ExtractionError("The configured Gemini model isn't available.");
-      }
-      if (RETRYABLE.has(err.status)) throw new ExtractionError("Gemini is overloaded right now. Try again in a moment.");
+    // Full details go to the server log; the user gets one of three messages.
+    console.error(`Gemini request failed (model ${model}):`, err);
+    const status = err instanceof ApiError ? err.status : 0;
+    if (status === 400) throw new ExtractionError("Couldn't read this photo. Try a different one.");
+    if ([401, 403, 404].includes(status)) {
+      throw new ExtractionError("Gemini isn't set up correctly (API key or model); see the server log.");
     }
-    throw new ExtractionError("Couldn't reach Gemini. Try again in a moment.");
+    throw new ExtractionError("Gemini is busy or unreachable. Try again in a moment.");
   }
 
-  const candidate = response.candidates?.[0];
-  if (response.promptFeedback?.blockReason || (candidate && candidate.finishReason !== FinishReason.STOP)) {
-    console.error("Gemini did not finish:", response.promptFeedback?.blockReason ?? candidate?.finishReason);
-    throw new ExtractionError("Couldn't read this photo. Try a different one.");
-  }
-
+  // A blocked or truncated reply has no valid JSON, so it fails here too.
   try {
     return parseExtraction(JSON.parse(response.text ?? ""));
   } catch (err) {
-    console.error("Gemini returned unexpected output:", err, response.text?.slice(0, 500));
+    const reason = response.promptFeedback?.blockReason ?? response.candidates?.[0]?.finishReason;
+    console.error(`Gemini returned unusable output (${reason}):`, err, response.text?.slice(0, 500));
     throw new ExtractionError("Couldn't read this photo. Try a different one.");
   }
 }

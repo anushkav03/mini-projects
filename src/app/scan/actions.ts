@@ -2,7 +2,7 @@
 
 import type { ExtractedBook } from "@/lib/extraction";
 import { ExtractionError, extractBooks } from "@/lib/gemini";
-import { ACCEPTED_TYPES, MAX_UPLOAD_BYTES } from "./limits";
+import { photoError } from "./limits";
 
 export type ScanState =
   | { status: "idle" }
@@ -10,16 +10,9 @@ export type ScanState =
   | { status: "done"; books: ExtractedBook[]; seconds: number };
 
 export async function scanShelf(_prev: ScanState, formData: FormData): Promise<ScanState> {
-  const photo = formData.get("photo");
-  if (!(photo instanceof File) || photo.size === 0) {
-    return { status: "error", error: "Choose a photo first." };
-  }
-  if (!ACCEPTED_TYPES.includes(photo.type)) {
-    return { status: "error", error: "Use a JPEG, PNG, WebP or HEIC image." };
-  }
-  if (photo.size > MAX_UPLOAD_BYTES) {
-    return { status: "error", error: "That photo is too large (max 8 MB)." };
-  }
+  const invalid = photoError(formData.get("photo"));
+  if (invalid) return { status: "error", error: invalid };
+  const photo = formData.get("photo") as File;
 
   const started = performance.now();
   try {

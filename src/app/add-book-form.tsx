@@ -1,21 +1,14 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState } from "react";
 import { addBook, type AddBookState } from "./actions";
 
 const initialState: AddBookState = {};
 
 export function AddBookForm() {
   const [state, formAction, pending] = useActionState(addBook, initialState);
-  const formRef = useRef<HTMLFormElement>(null);
-
-  useEffect(() => {
-    if (state.ok) formRef.current?.reset();
-  }, [state]);
-
   return (
     <form
-      ref={formRef}
       action={formAction}
       className="flex flex-col gap-3 rounded-lg border border-zinc-200 p-4 sm:flex-row sm:items-end dark:border-zinc-800"
     >
