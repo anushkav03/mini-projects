@@ -11,7 +11,7 @@
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
     "scan": "node --env-file-if-exists=.env --conditions=react-server --import tsx scripts/scan-photo.mts",
-    "test": "node --conditions=react-server --import tsx --test 'src/**/*.test.mts'"
+    "test": "node --conditions=react-server --import tsx --test 'tests/**/*.test.mts'"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",

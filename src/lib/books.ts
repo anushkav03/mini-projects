@@ -2,20 +2,18 @@ import "server-only";
 import { z } from "zod";
 import { db } from "./db";
 
-/** Validation for a book from any source (manual form or edited scan row). */
+/** Validation for a book from any source (manual form or edited scan row). Both fields required. */
 export const bookInput = z.object({
-  title: z.string().trim().min(1, "Title is required").max(300),
-  author: z
-    .string()
-    .trim()
-    .max(200)
-    .nullish()
-    .transform((s) => s || null),
+  title: z.string({ error: "Title is required" }).trim().min(1, "Title is required").max(300),
+  author: z.string({ error: "Author is required" }).trim().min(1, "Author is required").max(200),
 });
 
-export type NewBook = z.infer<typeof bookInput> & { confidence?: number | null };
+export type NewBook = z.infer<typeof bookInput>;
 
-/** Two books are the same if title and author match, ignoring case and spacing. */
+/**
+ * Two books are the same if title and author match, ignoring case and spacing.
+ * Author may still be null for books saved before it became required.
+ */
 export function bookKey(title: string, author: string | null | undefined): string {
   const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
   return `${norm(title)}|${norm(author ?? "")}`;
@@ -36,7 +34,7 @@ export async function saveNewBooks(books: NewBook[]): Promise<{ saved: number; s
 
   if (fresh.length > 0) {
     await db.book.createMany({
-      data: fresh.map((b) => ({ title: b.title, author: b.author, confidence: b.confidence ?? null })),
+      data: fresh.map((b) => ({ title: b.title, author: b.author })),
     });
   }
   return { saved: fresh.length, skipped: books.length - fresh.length };

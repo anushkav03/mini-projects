@@ -31,7 +31,7 @@ export async function scanShelf(_prev: ScanState, formData: FormData): Promise<S
 }
 
 const reviewedBooks = z
-  .array(bookInput.extend({ confidence: z.number().min(0).max(1).nullable() }))
+  .array(bookInput)
   .min(1, "Tick at least one book to save.")
   .max(500);
 

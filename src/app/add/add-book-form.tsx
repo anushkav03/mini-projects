@@ -22,11 +22,11 @@ export function AddBookForm() {
         />
       </label>
       <label className="flex flex-1 flex-col gap-1 text-sm">
-        Author <span className="sr-only">(optional)</span>
+        Author
         <input
           name="author"
+          required
           maxLength={200}
-          placeholder="Optional"
           className="rounded-md border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700"
         />
       </label>

@@ -10,13 +10,17 @@ const RETRYABLE = new Set([500, 503, 504]);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const PROMPT = `You are cataloguing a personal library from a photo of a bookshelf.
-List every book whose title you can read, one entry per physical book.
+List every book in the photo, one entry per physical book, in order (left to right, top to bottom).
 - Spines are often vertical or upside down; read them in any orientation.
 - Use the title as printed. Drop series numbers, publisher names and logos.
 - Give the author only if it is visible in the photo. Never guess or fill it in from memory; use "" when not visible.
-- confidence: 0.9+ when clearly legible, around 0.5 when partly hidden or blurry, below 0.3 when you are mostly guessing.
+- status:
+  - "ok" only when you can actually read every word of the title (and author, if given) in this photo. If you are recognising the book from its colours or design, or filling in words you cannot see, it is not "ok".
+  - "unsure" when you can only read part of the title, or you are not certain you read it correctly. Give your best reading of the visible part.
+  - "missing" when a book is clearly there but you cannot read its title at all. Use "" for title and author, and set hint to where it is and what it looks like (e.g. "red spine, 3rd from left").
+- hint is "" for every book that is not missing.
 - Do not list the same book twice.
-- If the image is not a bookshelf or no titles are readable, return {"books": []}.`;
+- If the image is not a bookshelf, return {"books": []}.`;
 
 /** Error with a message that is safe to show the user. */
 export class ExtractionError extends Error {}

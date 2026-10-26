@@ -1,8 +1,17 @@
 import { z } from "zod";
 
 /**
+ * How well Gemini could read a book:
+ * - ok: title (and author, if given) read clearly
+ * - unsure: partly readable, or a guess the user should check
+ * - missing: a book is there but its title can't be read at all
+ */
+export const BOOK_STATUSES = ["ok", "unsure", "missing"] as const;
+export type BookStatus = (typeof BOOK_STATUSES)[number];
+
+/**
  * Shape we ask Gemini to return. Kept deliberately flat and nullable-free
- * (unknown author = "") because structured-output schema support varies by model.
+ * (unknown = "") because structured-output schema support varies by model.
  */
 export const extractionJsonSchema = {
   type: "object",
@@ -12,17 +21,27 @@ export const extractionJsonSchema = {
       items: {
         type: "object",
         properties: {
-          title: { type: "string", description: "Book title as printed on the spine or cover" },
+          title: {
+            type: "string",
+            description: "Book title as printed on the spine or cover; empty string if status is missing",
+          },
           author: {
             type: "string",
             description: "Author name if visible on the spine/cover, otherwise empty string",
           },
-          confidence: {
-            type: "number",
-            description: "0 to 1: how sure you are that title (and author, if given) are read correctly",
+          status: {
+            type: "string",
+            enum: [...BOOK_STATUSES],
+            description:
+              "ok = read clearly; unsure = only partly readable or not certain; missing = a book is visible but its title cannot be read at all",
+          },
+          hint: {
+            type: "string",
+            description:
+              "For missing books only: where it is and what it looks like (e.g. 'red spine, 3rd from left'); otherwise empty string",
           },
         },
-        required: ["title", "author", "confidence"],
+        required: ["title", "author", "status", "hint"],
       },
     },
   },
@@ -39,24 +58,36 @@ const text = (max: number) =>
 const book = z.object({
   title: text(300),
   author: text(200),
-  // Bad values become 0; otherwise clamp to 0–1, two decimals.
-  confidence: z.coerce
-    .number()
-    .catch(0)
-    .transform((n) => Math.round(Math.min(1, Math.max(0, n)) * 100) / 100),
+  // An unrecognised status is treated as "unsure" so the user checks it.
+  status: z.enum(BOOK_STATUSES).catch("unsure"),
+  hint: text(200),
 });
 
-export type ExtractedBook = { title: string; author: string | null; confidence: number };
+export type ExtractedBook = {
+  title: string; // "" only when status is "missing"
+  author: string | null;
+  status: BookStatus;
+  hint: string | null; // only set for missing books
+};
 
 /** Validates and normalizes Gemini's JSON. Throws on anything structurally wrong. */
 export function parseExtraction(json: unknown): ExtractedBook[] {
   const { books } = z.object({ books: z.array(book) }).parse(json);
-  // Drop untitled entries and repeats (models occasionally list a spine twice).
   const seen = new Set<string>();
-  return books.filter((b): b is ExtractedBook => {
+  const out: ExtractedBook[] = [];
+  for (const b of books) {
+    // No title at all → missing, whatever the model said.
+    if (!b.title) {
+      out.push({ title: "", author: b.author, status: "missing", hint: b.hint });
+      continue;
+    }
+    // Drop repeats (models occasionally list a spine twice). Missing books are never merged.
     const key = `${b.title}|${b.author}`.toLowerCase();
-    if (!b.title || seen.has(key)) return false;
+    if (seen.has(key)) continue;
     seen.add(key);
-    return true;
-  });
+    // "missing" but with some title text is a partial read: keep the guess, flag it unsure.
+    const status = b.status === "missing" ? "unsure" : b.status;
+    out.push({ title: b.title, author: b.author, status, hint: null });
+  }
+  return out;
 }

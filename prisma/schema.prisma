@@ -11,7 +11,8 @@ model Book {
   id         Int      @id @default(autoincrement())
   title      String
   author     String?
-  // 0–1 score from the vision model; null for books added by hand.
+  // Unused: scans now flag rows ok/unsure/missing for review instead of scoring them.
+  // Kept to avoid a migration; always null for new books.
   confidence Float?
   // Links a book to the photo it came from (Scan model arrives in Slice 3).
   scanId     Int?

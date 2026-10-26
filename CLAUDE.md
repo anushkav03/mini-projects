@@ -21,5 +21,6 @@ Prototype web app: upload a photo of a bookshelf → a vision LLM extracts the b
 - DB access goes through `src/lib/db.ts` (server-only). Pages that read the DB do it in an async component that calls `await connection()`, wrapped in `<Suspense>`. Server Actions call `refresh()` after mutating.
 - Schema change: edit `prisma/schema.prisma`, then `npm run db:migrate -- --name <change>` (then `npx prisma generate`; Prisma 7 doesn't auto-generate).
 - Check before committing: `npm test && npm run build && npm run lint`.
+- Tests live in `tests/` as `*.test.mts` (Node's built-in runner). Each file starts with a header comment: what it covers, the code under test, and how to run it.
 - Tune extraction without the UI: `npm run scan -- test-photos/<file>`. `test-photos/` contents are gitignored.
 - Keep it a prototype: no auth, single user, small vertical slices that each run end to end.
