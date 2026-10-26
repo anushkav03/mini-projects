@@ -15,11 +15,10 @@ List every book in the photo, one entry per physical book, in order (left to rig
 - Use the title as printed. Drop series numbers, publisher names and logos.
 - Give the author only if it is visible in the photo. Never guess or fill it in from memory; use "" when not visible.
 - status:
-  - "ok" only when you can actually read every word of the title (and author, if given) in this photo. If you are recognising the book from its colours or design, or filling in words you cannot see, it is not "ok".
-  - "unsure" when you can only read part of the title, or you are not certain you read it correctly. Give your best reading of the visible part.
-  - "missing" when a book is clearly there but you cannot read its title at all. Use "" for title and author, and set hint to where it is and what it looks like (e.g. "red spine, 3rd from left").
-- hint is "" for every book that is not missing.
-- Do not list the same book twice.
+  - "ok" only when you can actually read every word of the title and author in this photo. If you are recognising the book from its colours or design, or filling in words you cannot see, it is not "ok".
+  - "unsure" when you can only read part of the title or author, or you are not certain you read them correctly. Give your best reading of the visible part. If part of the spine is obscured, flag as "unsure".
+  - "missing" when a book is clearly there but you cannot read its title and author at all. Use "" for title and author, and set hint to where it is and what it looks like (e.g. "red spine, 3rd from left").
+- *Do not list the same book twice.*
 - If the image is not a bookshelf, return {"books": []}.`;
 
 /** Error with a message that is safe to show the user. */
