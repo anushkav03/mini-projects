@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { db } from "@/lib/db";
 import Link from "next/link";
+import { ClearLibraryButton } from "./clear-library-button";
 import { SavedBanner } from "./saved-banner";
 
 async function BookList() {
@@ -23,9 +24,12 @@ async function BookList() {
 
   return (
     <>
-      <p className="text-sm text-zinc-500">
-        {books.length} {books.length === 1 ? "book" : "books"}
-      </p>
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-zinc-500">
+          {books.length} {books.length === 1 ? "book" : "books"}
+        </p>
+        <ClearLibraryButton count={books.length} />
+      </div>
       <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
         {books.map((book) => (
           <li key={book.id} className="py-3">
