@@ -15,13 +15,13 @@ export function SavedBanner({ saved, skipped }: { saved: number; skipped: number
   return (
     <div
       role="status"
-      className="flex items-center justify-between rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100"
+      className="flex items-center justify-between rounded-xl border border-accent/30 bg-accent-soft px-4 py-3 text-sm text-ink"
     >
       <span>
         ✓ Saved {books(saved)}
         {skipped > 0 && ` · ${skipped} already in your library`}
       </span>
-      <button type="button" onClick={() => setOpen(false)} aria-label="Dismiss" className="px-1">
+      <button type="button" onClick={() => setOpen(false)} aria-label="Dismiss" className="px-1 text-muted hover:text-ink">
         ✕
       </button>
     </div>

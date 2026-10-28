@@ -41,7 +41,7 @@ export async function saveBooks(rows: unknown): Promise<{ error: string }> {
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid books" };
 
   const { saved, skipped } = await saveNewBooks(parsed.data);
-  revalidatePath("/");
+  revalidatePath("/", "layout"); // library list and /data shelf
   redirect(`/?saved=${saved}&skipped=${skipped}`);
 }
 
@@ -57,6 +57,6 @@ export async function addBook(_prev: AddBookState, formData: FormData): Promise<
 
   const { saved } = await saveNewBooks([parsed.data]);
   if (saved === 0) return { error: "That book is already in your library." };
-  revalidatePath("/");
+  revalidatePath("/", "layout"); // library list and /data shelf
   return { added: parsed.data.title };
 }

@@ -19,6 +19,14 @@ export function bookKey(title: string, author: string | null | undefined): strin
   return `${norm(title)}|${norm(author ?? "")}`;
 }
 
+/** Every book, newest first. Callers must opt into per-request rendering (await connection()). */
+export function listBooks() {
+  return db.book.findMany({
+    select: { id: true, title: true, author: true },
+    orderBy: { createdAt: "desc" },
+  });
+}
+
 /** Inserts books not already in the library (or repeated in the batch). */
 export async function saveNewBooks(books: NewBook[]): Promise<{ saved: number; skipped: number }> {
   // SQLite in Prisma has no case-insensitive mode, so compare in JS. Fine at personal-library size.
