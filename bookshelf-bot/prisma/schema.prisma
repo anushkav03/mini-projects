@@ -1,0 +1,23 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Book {
+  id         Int      @id @default(autoincrement())
+  title      String
+  author     String?
+  // Unused: scans now flag rows ok/unsure/missing for review instead of scoring them.
+  // Kept to avoid a migration; always null for new books.
+  confidence Float?
+  // Links a book to the photo it came from (Scan model arrives in Slice 3).
+  scanId     Int?
+  createdAt  DateTime @default(now())
+
+  @@index([title])
+  @@index([author])
+}

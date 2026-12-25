@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+/* Warm library palette. Use as bg-paper, text-ink, border-line, bg-accent, etc. */
+:root {
+  --paper: #faf7f2;
+  --surface: #fffdf9;
+  --ink: #2b2420;
+  --muted: #7a6e64;
+  --line: #e7dfd3;
+  --accent: #2f5d50;
+  --accent-hover: #264c41;
+  --accent-ink: #ffffff;
+  --accent-soft: #e6efe9;
+  --wood: #8b5e3c;
+  --wood-dark: #6f4a2f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1c1714;
+    --surface: #26201b;
+    --ink: #efe7dc;
+    --muted: #a89c90;
+    --line: #3a312a;
+    --accent: #7fb8a4;
+    --accent-hover: #96c8b6;
+    --accent-ink: #14201b;
+    --accent-soft: #22322c;
+    --wood: #6b4a31;
+    --wood-dark: #4f3624;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-wood: var(--wood);
+  --color-wood-dark: var(--wood-dark);
+
+  /* Set by next/font in layout.tsx */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+}
